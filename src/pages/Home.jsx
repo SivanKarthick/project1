@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Container, Typography, Box } from "@mui/material";
+import { Container, Typography, Box, Alert } from "@mui/material";
 
 import CommonInput from "../components/CommonInput";
 import CommonDropdown from "../components/CommonDropdown";
@@ -12,32 +12,40 @@ export default function Home() {
   const [country, setCountry] = useState("");
   const [countries, setCountries] = useState([]);
 
+  const [error, setError] = useState(null);
+
   useEffect(() => {
     loadCountries();
   }, []);
 
   const loadCountries = async () => {
-    try {
-      const data = await apiGet(ENDPOINTS.COUNTRIES);
+    const { data, error } = await apiGet(ENDPOINTS.COUNTRIES, {
+      fields: "name"
+    });
 
-      const formatted = data.map((c) => ({
-        label: c.name.common,
-        value: c.name.common,
-      }));
-
-      setCountries(formatted);
-    } catch (err) {
-      console.error("Failed to load countries:", err);
+    if (error) {
+      setError(error);
+      return;
     }
+
+    const formatted = data.map((c) => ({
+      label: c.name.common,
+      value: c.name.common,
+    }));
+
+    setCountries(formatted);
   };
 
   return (
     <Container sx={{ mt: 4 }}>
       <Typography variant="h4" gutterBottom>
-        Home Page – Common API & Components
+        Home Page – Common Error Handling
       </Typography>
 
-      <Box sx={{ display: "grid", gap: 3, maxWidth: 500 }}>
+      {/* Display global error */}
+      {error && <Alert severity="error">{error}</Alert>}
+
+      <Box sx={{ display: "grid", gap: 3, maxWidth: 500, mt: 3 }}>
         <CommonInput
           label="Your Name"
           value={name}
@@ -50,12 +58,6 @@ export default function Home() {
           onChange={(e) => setCountry(e.target.value)}
           options={countries}
         />
-      </Box>
-
-      <Box sx={{ mt: 4 }}>
-        <Typography variant="h6">Entered Details:</Typography>
-        <Typography>Name: {name || "-"}</Typography>
-        <Typography>Country: {country || "-"}</Typography>
       </Box>
     </Container>
   );

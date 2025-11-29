@@ -1,21 +1,38 @@
 import axios from "axios";
+import { handleApiError } from "./errorHandler";
 
-export const apiGet = async (url, params = {}) => {
+export const apiGet = async (url, params) => {
   try {
-    const response = await axios.get(url, { params });
-    return response.data;
+    const config = {};
+
+    // Only attach params if they exist
+    if (params && Object.keys(params).length > 0) {
+      config.params = params;
+    }
+
+    const response = await axios.get(url, config);
+
+    return { data: response.data, error: null };
   } catch (error) {
-    console.error("GET Error:", error);
-    throw error;
+    return { data: null, error: handleApiError(error) };
   }
 };
 
-export const apiPost = async (url, payload = {}) => {
-  try {
-    const response = await axios.post(url, payload);
-    return response.data;
-  } catch (error) {
-    console.error("POST Error:", error);
-    throw error;
-  }
-};
+
+// Response 1
+// {
+//   data: [...],
+//   error: null
+// }
+
+// Response 2
+// {
+//   data: null,
+//   error: "No response from server"
+// }
+
+// Reposne 3
+// {
+//   data: null,
+//   error: "No response from server"
+// }
